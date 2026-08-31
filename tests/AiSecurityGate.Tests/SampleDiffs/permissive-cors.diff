@@ -1,0 +1,11 @@
+diff --git a/src/Startup.cs b/src/Startup.cs
+index 3333333..4444444 100644
+--- a/src/Startup.cs
++++ b/src/Startup.cs
+@@ -20,6 +20,9 @@ public class Startup
+     {
++        services.AddCors(options => options.AddPolicy("Default", builder =>
++            builder.AllowAnyOrigin().AllowCredentials()));
++
+     }
+ }

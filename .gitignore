@@ -1,0 +1,17 @@
+## .NET
+bin/
+obj/
+*.user
+*.suo
+
+## IDE
+.vs/
+.vscode/
+.idea/
+
+## OS
+.DS_Store
+
+## Secrets - never commit real keys
+appsettings.Local.json
+*.env

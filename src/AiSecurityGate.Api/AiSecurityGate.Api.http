@@ -1,0 +1,29 @@
+# For more info on HTTP files go to https://aka.ms/vs/httpfile
+@AiSecurityGate.Api_HostAddress = http://localhost:5080
+
+### Health check
+GET {{AiSecurityGate.Api_HostAddress}}/health
+
+### Review: hardcoded secret (should FAIL)
+POST {{AiSecurityGate.Api_HostAddress}}/review
+Content-Type: application/json
+
+{
+  "diff": "diff --git a/src/PaymentService.cs b/src/PaymentService.cs\nindex 1111111..2222222 100644\n--- a/src/PaymentService.cs\n+++ b/src/PaymentService.cs\n@@ -10,6 +10,8 @@ public class PaymentService\n {\n     public void Configure()\n     {\n+        var apiKey = \"sk-live-9f8e7d6c5b4a3210abcdef\";\n+        _client.SetApiKey(apiKey);\n     }\n }\n"
+}
+
+### Review: permissive CORS (should FAIL)
+POST {{AiSecurityGate.Api_HostAddress}}/review
+Content-Type: application/json
+
+{
+  "diff": "diff --git a/src/Startup.cs b/src/Startup.cs\nindex 3333333..4444444 100644\n--- a/src/Startup.cs\n+++ b/src/Startup.cs\n@@ -20,6 +20,9 @@ public class Startup\n     {\n+        services.AddCors(options => options.AddPolicy(\"Default\", builder =>\n+            builder.AllowAnyOrigin().AllowCredentials()));\n+\n     }\n }\n"
+}
+
+### Review: clean diff (should PASS, no findings)
+POST {{AiSecurityGate.Api_HostAddress}}/review
+Content-Type: application/json
+
+{
+  "diff": "diff --git a/src/GreetingService.cs b/src/GreetingService.cs\nindex 5555555..6666666 100644\n--- a/src/GreetingService.cs\n+++ b/src/GreetingService.cs\n@@ -3,6 +3,9 @@ public class GreetingService\n {\n     public string Greet(string name)\n     {\n-        return \"Hello!\";\n+        if (string.IsNullOrWhiteSpace(name))\n+        {\n+            throw new ArgumentException(\"Name is required.\", nameof(name));\n+        }\n+        return $\"Hello, {name}!\";\n     }\n }\n"
+}

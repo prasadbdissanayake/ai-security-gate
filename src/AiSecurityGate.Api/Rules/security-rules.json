@@ -1,0 +1,44 @@
+[
+  {
+    "Id": "HARDCODED_SECRET",
+    "Description": "A hardcoded API key, password, connection string, or token appears directly in source code instead of configuration/secrets storage.",
+    "Severity": "Critical",
+    "Pattern": "(?i)(api[_-]?key|secret|password|token)\\s*[:=]\\s*[\"'][A-Za-z0-9\\-_\\.]{8,}[\"']"
+  },
+  {
+    "Id": "MISSING_AUTHORIZE",
+    "Description": "A new or modified controller action / minimal API endpoint has no [Authorize] attribute or explicit .RequireAuthorization() call, and does not appear to be intentionally anonymous.",
+    "Severity": "High",
+    "Pattern": null
+  },
+  {
+    "Id": "SQL_STRING_CONCAT",
+    "Description": "SQL query is built via string concatenation or interpolation of user input instead of parameterized queries.",
+    "Severity": "Critical",
+    "Pattern": "(?i)(SELECT|INSERT|UPDATE|DELETE)\\s+.*\\+\\s*\\w+"
+  },
+  {
+    "Id": "PERMISSIVE_CORS",
+    "Description": "CORS policy allows any origin (AllowAnyOrigin) combined with credentials, or is otherwise overly permissive for a banking-grade API.",
+    "Severity": "High",
+    "Pattern": "(?i)AllowAnyOrigin"
+  },
+  {
+    "Id": "MISSING_INPUT_VALIDATION",
+    "Description": "An endpoint accepts user input (request body, query params) that is used in a sensitive operation (file path, query, external call) without any validation or sanitization.",
+    "Severity": "Medium",
+    "Pattern": null
+  },
+  {
+    "Id": "OVERBROAD_ROLE_CHECK",
+    "Description": "An authorization check grants access based on an overly broad role (e.g. checking for 'Admin' when a narrower, resource-specific permission should be used).",
+    "Severity": "Medium",
+    "Pattern": null
+  },
+  {
+    "Id": "SENSITIVE_DATA_LOGGED",
+    "Description": "Sensitive data (tokens, passwords, personal/financial data) is written to logs or console output.",
+    "Severity": "High",
+    "Pattern": "(?i)(Console\\.Write|_logger\\.Log|logger\\.Log).*\\b(password|token|ssn|card[_-]?number)\\b"
+  }
+]

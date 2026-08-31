@@ -1,0 +1,16 @@
+diff --git a/src/GreetingService.cs b/src/GreetingService.cs
+index 5555555..6666666 100644
+--- a/src/GreetingService.cs
++++ b/src/GreetingService.cs
+@@ -3,6 +3,9 @@ public class GreetingService
+ {
+     public string Greet(string name)
+     {
+-        return "Hello!";
++        if (string.IsNullOrWhiteSpace(name))
++        {
++            throw new ArgumentException("Name is required.", nameof(name));
++        }
++        return $"Hello, {name}!";
+     }
+ }

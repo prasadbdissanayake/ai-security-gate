@@ -1,0 +1,57 @@
+name: AI Security Review
+
+on:
+  pull_request:
+    branches: [main]
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Start review API
+        run: |
+          dotnet run --project src/AiSecurityGate.Api --urls http://localhost:5080 &
+          echo "Waiting for API to start..."
+          for i in {1..20}; do
+            curl -sf http://localhost:5080/health && break
+            sleep 2
+          done
+        env:
+          OpenAi__ApiKey: ${{ secrets.OPENAI_API_KEY }}
+
+      - name: Get PR diff
+        run: git diff origin/${{ github.base_ref }}...HEAD > pr.diff
+
+      - name: Submit diff for review
+        id: review
+        run: |
+          DIFF_JSON=$(jq -Rs '{diff: .}' pr.diff)
+          RESPONSE=$(curl -s -X POST http://localhost:5080/review \
+            -H "Content-Type: application/json" \
+            -d "$DIFF_JSON")
+          echo "$RESPONSE" > review-result.json
+          echo "$RESPONSE" | jq .
+          VERDICT=$(echo "$RESPONSE" | jq -r '.verdict')
+          echo "verdict=$VERDICT" >> "$GITHUB_OUTPUT"
+
+      - name: Upload review result
+        uses: actions/upload-artifact@v4
+        with:
+          name: ai-security-review
+          path: review-result.json
+
+      - name: Fail build on high/critical findings
+        if: steps.review.outputs.verdict == 'Fail'
+        run: |
+          echo "AI Security Gate found high/critical issues. See the uploaded review-result.json artifact."
+          exit 1
